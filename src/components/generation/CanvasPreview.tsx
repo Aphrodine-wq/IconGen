@@ -7,12 +7,34 @@ import * as React from 'react';
 const selectCurrentImage = (state: any) => state.currentImage;
 const selectStatus = (state: any) => state.status;
 const selectProgress = (state: any) => state.progress;
+const selectSetStatus = (state: any) => state.setStatus;
+const selectSetProgress = (state: any) => state.setProgress;
 
 export const CanvasPreview = React.memo(function CanvasPreview() {
   const currentImage = useGenerationStore(selectCurrentImage);
   const status = useGenerationStore(selectStatus);
   const progress = useGenerationStore(selectProgress);
+  const setStatus = useGenerationStore(selectSetStatus);
+  const setProgress = useGenerationStore(selectSetProgress);
   const [isExporting, setIsExporting] = React.useState(false);
+
+  React.useEffect(() => {
+    const handleExportComplete = () => {
+      setIsExporting(false);
+    };
+
+    const handleExportError = () => {
+      setIsExporting(false);
+    };
+
+    window.addEventListener('exportComplete', handleExportComplete);
+    window.addEventListener('exportError', handleExportError);
+
+    return () => {
+      window.removeEventListener('exportComplete', handleExportComplete);
+      window.removeEventListener('exportError', handleExportError);
+    };
+  }, []);
 
   const handleExport = () => {
     if (!currentImage) return;
@@ -24,9 +46,13 @@ export const CanvasPreview = React.memo(function CanvasPreview() {
   };
 
   const handleUpscale = () => {
-    // Placeholder for upscale logic
-    console.log("Upscale clicked");
-    // TODO: Implement upscale IPC call
+    if (!currentImage) return;
+    setStatus('generating');
+    setProgress(0);
+    window.electron.send('toMain', {
+      type: 'UPSCALE_IMAGE',
+      payload: { image: currentImage }
+    });
   };
 
   // IPC listeners are now handled in the parent component via useIpcListeners hook

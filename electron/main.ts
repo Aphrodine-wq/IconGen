@@ -164,6 +164,19 @@ function setupIpc() {
             mainWindow?.webContents.send('fromMain', { type: 'MODEL_ERROR', payload: error.message });
         }
         break;
+
+      case 'UPSCALE_IMAGE':
+        try {
+            mainWindow?.webContents.send('fromMain', { type: 'GENERATION_PROGRESS', payload: { progress: 10, step: 'Initializing upscaler...' } });
+            
+            const upscaledResult = await upscaleEngine.upscale(payload.image);
+            
+            mainWindow?.webContents.send('fromMain', { type: 'GENERATION_PROGRESS', payload: { progress: 100, step: 'Complete' } });
+            mainWindow?.webContents.send('fromMain', { type: 'UPSCALE_COMPLETE', payload: upscaledResult });
+        } catch (error: any) {
+            mainWindow?.webContents.send('fromMain', { type: 'GENERATION_ERROR', payload: error.message });
+        }
+        break;
     }
   });
 }

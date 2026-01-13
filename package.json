@@ -1,7 +1,7 @@
 {
   "name": "icongen",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.0-complete",
   "description": "Local AI-Powered Icon & Asset Generation Suite",
   "author": "IconForge Team",
   "repository": {

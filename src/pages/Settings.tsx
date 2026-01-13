@@ -66,7 +66,7 @@ export default function Settings() {
                 </div>
                 <p className="text-xs text-ios-text-secondary flex items-center gap-1.5">
                     <ShieldAlert className="w-3 h-3" />
-                    Get a free token at <a href="#" className="text-ios-primary hover:underline">huggingface.co/settings/tokens</a>
+                    Get a free token at <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener noreferrer" className="text-ios-primary hover:underline">huggingface.co/settings/tokens</a>
                 </p>
             </div>
         </div>

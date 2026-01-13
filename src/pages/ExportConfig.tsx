@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Download, Monitor, Smartphone, Tablet, CheckCircle2 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useProjectStore } from "@/store/projectStore";
 
 export default function ExportConfig() {
@@ -9,7 +9,6 @@ export default function ExportConfig() {
   const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>(['ios', 'android']);
   const [isExporting, setIsExporting] = useState(false);
   
-  // In a real app, you'd select which project to export. For now, let's pick the latest one or show a placeholder.
   const latestProject = projects[0];
 
   const platforms = [
@@ -26,17 +25,35 @@ export default function ExportConfig() {
     );
   };
 
+  useEffect(() => {
+    const handleExportComplete = () => {
+      setIsExporting(false);
+    };
+
+    const handleExportError = () => {
+      setIsExporting(false);
+    };
+
+    window.addEventListener('exportComplete', handleExportComplete);
+    window.addEventListener('exportError', handleExportError);
+
+    return () => {
+      window.removeEventListener('exportComplete', handleExportComplete);
+      window.removeEventListener('exportError', handleExportError);
+    };
+  }, []);
+
   const handleExport = () => {
     if (!latestProject) return;
     
     setIsExporting(true);
-    // Simulate export process
-    // In reality, this would call window.electron.send('EXPORT_ASSETS', { image: latestProject.previewUrl, platforms: selectedPlatforms })
-    
-    setTimeout(() => {
-        setIsExporting(false);
-        // Show success notification or similar
-    }, 2000);
+    window.electron.send('toMain', {
+      type: 'EXPORT_ASSETS',
+      payload: {
+        image: latestProject.previewUrl,
+        platforms: selectedPlatforms
+      }
+    });
   };
 
   return (
