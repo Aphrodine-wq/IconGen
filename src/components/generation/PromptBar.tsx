@@ -1,0 +1,82 @@
+import { Wand2, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { useGenerationStore } from "@/store/generationStore";
+import { cn } from "@/lib/utils";
+import * as React from 'react';
+
+// Stable selectors outside component to prevent re-creation
+const selectPrompt = (state: any) => state.prompt;
+const selectSetPrompt = (state: any) => state.setPrompt;
+const selectStatus = (state: any) => state.status;
+const selectSetStatus = (state: any) => state.setStatus;
+const selectSetProgress = (state: any) => state.setProgress;
+
+export function PromptBar() {
+  const prompt = useGenerationStore(selectPrompt);
+  const setPrompt = useGenerationStore(selectSetPrompt);
+  const status = useGenerationStore(selectStatus);
+  const setStatus = useGenerationStore(selectSetStatus);
+  const setProgress = useGenerationStore(selectSetProgress);
+
+  const handleGenerate = () => {
+    setStatus('generating');
+    setProgress(0);
+    
+    // Send IPC message to main process
+    window.electron.send('toMain', { 
+      type: 'GENERATE_ICON', 
+      payload: { prompt } 
+    });
+  };
+
+  // IPC listeners are now handled in the parent component via useIpcListeners hook
+  // to prevent re-render loops and duplicate listeners.
+
+  return (
+    <div className="w-full glass p-4 space-y-3 z-10 relative">
+      <div className="flex items-start gap-3">
+        <div className="flex-1 relative">
+          <textarea
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            placeholder="Describe your icon (e.g., 'A futuristic robot head, neon blue accents, dark background, 3d render, octane style')"
+            className="w-full h-24 bg-ios-surface dark:bg-ios-surface-dark border border-ios-separator/30 rounded-xl p-4 text-sm resize-none focus:ring-2 focus:ring-ios-primary/50 focus:outline-none transition-all placeholder:text-ios-text-secondary"
+            disabled={status === 'generating'}
+          />
+          <div className="absolute bottom-3 right-3 text-xs text-ios-text-secondary bg-ios-background/80 px-2 py-1 rounded-md">
+            {prompt.length} chars
+          </div>
+        </div>
+        
+        <div className="flex flex-col gap-2">
+            <Button 
+                variant="secondary" 
+                size="icon" 
+                title="Magic Enhance"
+                className="h-10 w-10 text-ios-primary hover:text-ios-primary hover:bg-ios-primary/10"
+            >
+                <Sparkles className="w-5 h-5" />
+            </Button>
+            <Button 
+                variant="default" 
+                className={cn("h-12 px-6 shadow-lg shadow-ios-primary/20", status === 'generating' && "opacity-80 cursor-wait")}
+                disabled={status === 'generating'}
+                onClick={handleGenerate}
+            >
+                {status === 'generating' ? (
+                    <div className="flex items-center gap-2">
+                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        <span>Generating...</span>
+                    </div>
+                ) : (
+                    <div className="flex items-center gap-2">
+                        <Wand2 className="w-4 h-4" />
+                        <span>Generate</span>
+                    </div>
+                )}
+            </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
