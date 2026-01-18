@@ -64,3 +64,12 @@ dist
 dist-electron
 node_modules
 
+# Electron store configuration (contains user API keys)
+# Default location: %APPDATA%\<app-name>\config.json (Windows)
+# These should already be outside repo, but adding patterns for safety
+config.json
+*.config.json
+**/config.json
+user-data/
+*.store
+
