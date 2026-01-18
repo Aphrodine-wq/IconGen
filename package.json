@@ -1,12 +1,12 @@
 {
   "name": "icongen",
   "private": true,
-  "version": "1.0.0-complete",
+  "version": "1.2.6",
   "description": "Local AI-Powered Icon & Asset Generation Suite",
   "author": "IconForge Team",
   "repository": {
     "type": "git",
-    "url": "https://github.com/YOUR_GITHUB_USERNAME/icongen.git"
+    "url": "https://github.com/Aphrodine-wq/IconGen.git"
   },
   "main": "dist-electron/main.js",
   "scripts": {
@@ -16,7 +16,8 @@
     "preview": "vite preview",
     "check": "tsc -b --noEmit",
     "electron:dev": "concurrently \"vite\" \"wait-on tcp:5173 && tsc -p electron/tsconfig.json && node -e \\\"require('fs').writeFileSync('dist-electron/package.json', '{\\\\\\\"type\\\\\\\": \\\\\\\"commonjs\\\\\\\"}')\\\" && cross-env NODE_ENV=development electron .\"",
-    "electron:build": "tsc -p electron/tsconfig.json && node -e \"require('fs').writeFileSync('dist-electron/package.json', '{\\\"type\\\": \\\"commonjs\\\"}')\" && vite build && electron-builder",
+    "electron:build": "tsc -p electron/tsconfig.json && node -e \"require('fs').writeFileSync('dist-electron/package.json', '{\\\"type\\\": \\\"commonjs\\\"}')\" && vite build && electron-builder --win",
+    "build:electron": "npm run electron:build",
     "build:win": "npm run electron:build -- --win",
     "release": "npm version patch && git push --follow-tags"
   },
@@ -24,7 +25,7 @@
     "appId": "com.iconforge.app",
     "productName": "ICONGEN",
     "directories": {
-      "output": "release"
+      "output": "release_v1.2.5"
     },
     "win": {
       "target": "nsis",

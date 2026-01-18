@@ -3,17 +3,49 @@ import { Card } from "@/components/ui/Card";
 import { Plus, Image, Layers, Upload, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useProjectStore } from "@/store/projectStore";
+import * as React from 'react';
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const recentProjects = useProjectStore((state) => state.getRecentProjects(3));
+  const projects = useProjectStore((state) => state.projects);
+  const recentProjects = projects.slice(0, 3);
 
   const quickActions = [
-    { label: "New App Icon", icon: Plus, color: "text-blue-500", bg: "bg-blue-500/10", path: "/generate" },
-    { label: "Profile Picture", icon: Image, color: "text-purple-500", bg: "bg-purple-500/10", path: "/generate" },
-    { label: "Batch Generate", icon: Layers, color: "text-green-500", bg: "bg-green-500/10", path: "/generate" },
-    { label: "Import Reference", icon: Upload, color: "text-orange-500", bg: "bg-orange-500/10", path: "/library" },
+    { label: "New App Icon", icon: Plus, color: "text-blue-500", bg: "bg-blue-500/10", path: "/generate", action: null },
+    { label: "Profile Picture", icon: Image, color: "text-purple-500", bg: "bg-purple-500/10", path: "/generate", action: null },
+    { label: "Batch Generate", icon: Layers, color: "text-green-500", bg: "bg-green-500/10", path: "/generate", action: null },
+    { label: "Import Reference", icon: Upload, color: "text-orange-500", bg: "bg-orange-500/10", path: null, action: "import" },
   ];
+
+  const handleImportReference = () => {
+    window.electron.send('toMain', {
+      type: 'IMPORT_REFERENCE_IMAGE',
+      payload: {},
+    });
+  };
+
+  React.useEffect(() => {
+    const cleanup = window.electron.on('fromMain', (data: any) => {
+      if (data.type === 'REFERENCE_IMAGE_IMPORTED') {
+        const { image, path: imagePath } = data.payload;
+        const fileName = imagePath.split(/[/\\]/).pop() || 'Reference Image';
+        
+        // Add to project store as a reference image
+        const addProject = useProjectStore.getState().addProject;
+        addProject({
+          name: `Reference: ${fileName}`,
+          type: 'image',
+          previewUrl: image,
+          prompt: '',
+        });
+        
+        // Navigate to library to show the imported image
+        navigate('/library');
+      }
+    });
+
+    return cleanup;
+  }, [navigate]);
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -27,7 +59,13 @@ export default function Dashboard() {
         {quickActions.map((action, i) => (
           <button 
             key={i} 
-            onClick={() => navigate(action.path)}
+            onClick={() => {
+              if (action.action === 'import') {
+                handleImportReference();
+              } else if (action.path) {
+                navigate(action.path);
+              }
+            }}
             className="flex flex-col items-center justify-center p-6 rounded-2xl bg-ios-surface hover:bg-ios-surface/80 border border-ios-separator/20 transition-all hover:scale-[1.02] active:scale-95 group shadow-sm"
           >
             <div className={`p-4 rounded-full ${action.bg} mb-3 group-hover:scale-110 transition-transform`}>

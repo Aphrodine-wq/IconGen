@@ -1,7 +1,11 @@
 import { HfInference } from '@huggingface/inference';
 import Store from 'electron-store';
 
-const store = new Store();
+interface StoreSchema {
+  hfToken: string;
+}
+
+const store = new Store<StoreSchema>();
 
 export class HuggingFaceEngine {
   private hf: HfInference | null = null;
@@ -11,21 +15,18 @@ export class HuggingFaceEngine {
   }
 
   public initialize() {
-    // @ts-ignore
-    const token = store.get('hfToken') as string;
+    const token = (store as any).get('hfToken') as string;
     if (token) {
       this.hf = new HfInference(token);
     }
   }
 
   public getToken(): string {
-    // @ts-ignore
-    return (store.get('hfToken') as string) || '';
+    return ((store as any).get('hfToken') as string) || '';
   }
 
   public setToken(token: string) {
-    // @ts-ignore
-    store.set('hfToken', token);
+    (store as any).set('hfToken', token);
     this.initialize();
   }
 

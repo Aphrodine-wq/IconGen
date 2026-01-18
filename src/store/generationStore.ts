@@ -3,6 +3,7 @@ import { subscribeWithSelector } from 'zustand/middleware';
 
 export type AspectRatio = '1:1' | '16:9' | '9:16' | '4:3' | '3:4';
 export type GenerationStatus = 'idle' | 'generating' | 'success' | 'error';
+export type QualityPreset = 'Fast' | 'Balanced' | 'High';
 
 interface GenerationState {
   prompt: string;
@@ -14,9 +15,11 @@ interface GenerationState {
   seed: number | null;
   batchSize: number;
   aspectRatio: AspectRatio;
+  quality: QualityPreset;
   status: GenerationStatus;
   currentImage: string | null;
   progress: number;
+  selectedModel: string;
   
   setPrompt: (prompt: string) => void;
   setNegativePrompt: (prompt: string) => void;
@@ -26,9 +29,11 @@ interface GenerationState {
   setSeed: (seed: number | null) => void;
   setBatchSize: (size: number) => void;
   setAspectRatio: (ratio: AspectRatio) => void;
+  setQuality: (quality: QualityPreset) => void;
   setStatus: (status: GenerationStatus) => void;
   setCurrentImage: (image: string | null) => void;
   setProgress: (progress: number) => void;
+  setSelectedModel: (modelId: string) => void;
 }
 
 export const useGenerationStore = create<GenerationState>()(
@@ -42,9 +47,11 @@ export const useGenerationStore = create<GenerationState>()(
     seed: null,
     batchSize: 1,
     aspectRatio: '1:1',
+    quality: 'Balanced',
     status: 'idle',
     currentImage: null,
     progress: 0,
+    selectedModel: 'huggingface-stack',
 
     setPrompt: (prompt) => set({ prompt }),
     setNegativePrompt: (negativePrompt) => set({ negativePrompt }),
@@ -54,8 +61,10 @@ export const useGenerationStore = create<GenerationState>()(
     setSeed: (seed) => set({ seed }),
     setBatchSize: (batchSize) => set({ batchSize }),
     setAspectRatio: (aspectRatio) => set({ aspectRatio }),
+    setQuality: (quality) => set({ quality }),
     setStatus: (status) => set({ status }),
     setCurrentImage: (currentImage) => set({ currentImage }),
     setProgress: (progress) => set({ progress }),
+    setSelectedModel: (selectedModel) => set({ selectedModel }),
   }))
 );

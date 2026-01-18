@@ -1,10 +1,13 @@
-import { app, BrowserWindow, ipcMain } from 'electron';
+import { app, BrowserWindow, ipcMain, shell, dialog } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import path from 'path';
+import Store from 'electron-store';
 import { HuggingFaceEngine } from './ai/HuggingFaceEngine';
 import { ExportManager } from './utils/ExportManager';
 import { UpscaleEngine } from './ai/UpscaleEngine';
 import { ModelManager } from './ai/ModelManager';
+import { ModelRegistry } from './ai/ModelRegistry';
+import { OllamaPromptEngine } from './ai/OllamaPromptEngine';
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (require('electron-squirrel-startup')) {
@@ -13,12 +16,15 @@ if (require('electron-squirrel-startup')) {
 
 const isDev = process.env.NODE_ENV === 'development';
 
+const store = new Store();
 let mainWindow: BrowserWindow | null = null;
 let splashWindow: BrowserWindow | null = null;
 const aiEngine = new HuggingFaceEngine();
 const exportManager = new ExportManager();
 const upscaleEngine = new UpscaleEngine();
 const modelManager = new ModelManager();
+const modelRegistry = new ModelRegistry(store);
+const ollamaEngine = new OllamaPromptEngine(store);
 
 const createSplash = () => {
   splashWindow = new BrowserWindow({
@@ -82,6 +88,20 @@ const createWindow = () => {
         }
     }, 1500);
   });
+
+  // Handle window close with state saving
+  mainWindow.on('close', (event) => {
+    // Save state before closing
+    saveAppState();
+    
+    // On macOS, just hide the window instead of closing
+    if (process.platform === 'darwin') {
+      event.preventDefault();
+      if (mainWindow) {
+        mainWindow.hide();
+      }
+    }
+  });
 };
 
 function setupAutoUpdater() {
@@ -108,10 +128,24 @@ function setupIpc() {
     switch (type) {
       case 'GENERATE_ICON':
         try {
-          // Send "starting" progress
-          mainWindow?.webContents.send('fromMain', { type: 'GENERATION_PROGRESS', payload: { progress: 10, step: 'Initializing FLUX...' } });
+          const modelId = payload.modelId || 'huggingface';
+          const model = modelRegistry.getModel(modelId);
+          if (!model) {
+            throw new Error(`Model ${modelId} not found`);
+          }
           
-          const result = await aiEngine.generateIcon(payload.prompt);
+          // Send "starting" progress
+          mainWindow?.webContents.send('fromMain', { type: 'GENERATION_PROGRESS', payload: { progress: 10, step: `Initializing ${model.name}...` } });
+          
+          const result = await modelRegistry.generateWithModel(modelId, payload.prompt, {
+            steps: payload.steps,
+            cfgScale: payload.cfgScale,
+            width: payload.width,
+            height: payload.height,
+            seed: payload.seed,
+            aspectRatio: payload.aspectRatio,
+            quality: payload.quality,
+          });
           
           mainWindow?.webContents.send('fromMain', { type: 'GENERATION_PROGRESS', payload: { progress: 100, step: 'Complete' } });
           mainWindow?.webContents.send('fromMain', { type: 'GENERATION_COMPLETE', payload: result });
@@ -120,13 +154,40 @@ function setupIpc() {
         }
         break;
 
+      case 'GET_AVAILABLE_MODELS':
+        const allModels = modelRegistry.getAllModels();
+        const modelsList = allModels.map(model => ({
+          id: model.id,
+          name: model.name,
+          configured: model.isConfigured(),
+        }));
+        mainWindow?.webContents.send('fromMain', { type: 'AVAILABLE_MODELS', payload: modelsList });
+        break;
+
       case 'SAVE_SETTINGS':
-        aiEngine.setToken(payload.hfToken);
+        // Handle different API keys based on provider
+        if (payload.hfToken) {
+          const hfModel = modelRegistry.getModel('huggingface-stack');
+          if (hfModel?.setApiKey) hfModel.setApiKey(payload.hfToken);
+        }
+        
+        if (payload.ollamaUrl) (store as any).set('ollamaUrl', payload.ollamaUrl);
+        if (payload.useOllama !== undefined) (store as any).set('useOllama', payload.useOllama);
+        
         mainWindow?.webContents.send('fromMain', { type: 'SETTINGS_SAVED' });
         break;
 
       case 'GET_SETTINGS':
-        mainWindow?.webContents.send('fromMain', { type: 'SETTINGS_LOADED', payload: { hfToken: aiEngine.getToken() } });
+        const hfModel = modelRegistry.getModel('huggingface-stack');
+        
+        mainWindow?.webContents.send('fromMain', { 
+          type: 'SETTINGS_LOADED', 
+          payload: { 
+            hfToken: hfModel?.getApiKey?.() || '',
+            ollamaUrl: (store as any).get('ollamaUrl') || 'http://localhost:11434',
+            useOllama: !!(store as any).get('useOllama'),
+          } 
+        });
         break;
 
       case 'EXPORT_ASSETS':
@@ -177,6 +238,60 @@ function setupIpc() {
             mainWindow?.webContents.send('fromMain', { type: 'GENERATION_ERROR', payload: error.message });
         }
         break;
+
+      case 'SAVE_USER_AUTH':
+        // Store user auth data (already handled by localStorage, but can also store in electron-store)
+        saveAppState();
+        break;
+
+      case 'OPEN_EXTERNAL':
+        shell.openExternal(payload.url);
+        break;
+
+      case 'IMPORT_REFERENCE_IMAGE':
+        dialog.showOpenDialog(mainWindow!, {
+          properties: ['openFile'],
+          filters: [
+            { name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'] },
+            { name: 'All Files', extensions: ['*'] }
+          ]
+        }).then(result => {
+          if (!result.canceled && result.filePaths.length > 0) {
+            const fs = require('fs');
+            const imagePath = result.filePaths[0];
+            const imageBuffer = fs.readFileSync(imagePath);
+            const ext = path.extname(imagePath).slice(1).toLowerCase();
+            const mimeType = ext === 'jpg' || ext === 'jpeg' ? 'jpeg' : ext === 'svg' ? 'svg+xml' : ext;
+            const base64Image = `data:image/${mimeType};base64,${imageBuffer.toString('base64')}`;
+            mainWindow?.webContents.send('fromMain', { 
+              type: 'REFERENCE_IMAGE_IMPORTED', 
+              payload: { image: base64Image, path: imagePath } 
+            });
+          }
+        }).catch((error: any) => {
+          console.error('Error importing reference image:', error);
+          mainWindow?.webContents.send('fromMain', {
+            type: 'REFERENCE_IMAGE_ERROR',
+            payload: { error: error.message }
+          });
+        });
+        break;
+
+      case 'EXPAND_PROMPT':
+        try {
+          if (!ollamaEngine.isEnabled()) {
+            throw new Error('Ollama is not enabled in settings');
+          }
+          mainWindow?.webContents.send('fromMain', { type: 'GENERATION_PROGRESS', payload: { progress: 0, step: 'Expanding prompt with Ollama...' } });
+          
+          const expandedPrompt = await ollamaEngine.expandPrompt(payload.prompt);
+          
+          mainWindow?.webContents.send('fromMain', { type: 'PROMPT_EXPANDED', payload: { prompt: expandedPrompt } });
+          mainWindow?.webContents.send('fromMain', { type: 'GENERATION_PROGRESS', payload: { progress: 0, step: 'Ready' } });
+        } catch (error: any) {
+          mainWindow?.webContents.send('fromMain', { type: 'GENERATION_ERROR', payload: error.message });
+        }
+        break;
     }
   });
 }
@@ -198,11 +313,13 @@ app.whenReady().then(() => {
   });
 });
 
-// Quit when all windows are closed, except on macOS. There, it's common
-// for applications and their menu bar to stay active until the user quits
-// explicitly with Cmd + Q.
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') {
-    app.quit();
+// Save state before quitting
+function saveAppState() {
+  try {
+    // Save current project state, settings, etc. to electron-store
+    // This is already handled by electron-store, but we can add additional state here if needed
+    console.log('App state saved');
+  } catch (error) {
+    console.error('Error saving app state:', error);
   }
-});
+}

@@ -10,6 +10,14 @@ const selectSetPrompt = (state: any) => state.setPrompt;
 const selectStatus = (state: any) => state.status;
 const selectSetStatus = (state: any) => state.setStatus;
 const selectSetProgress = (state: any) => state.setProgress;
+const selectSelectedModel = (state: any) => state.selectedModel;
+const selectSteps = (state: any) => state.steps;
+const selectCfgScale = (state: any) => state.cfgScale;
+const selectAspectRatio = (state: any) => state.aspectRatio;
+const selectSeed = (state: any) => state.seed;
+const selectWidth = (state: any) => state.width;
+const selectHeight = (state: any) => state.height;
+const selectQuality = (state: any) => state.quality;
 
 export function PromptBar() {
   const prompt = useGenerationStore(selectPrompt);
@@ -17,15 +25,46 @@ export function PromptBar() {
   const status = useGenerationStore(selectStatus);
   const setStatus = useGenerationStore(selectSetStatus);
   const setProgress = useGenerationStore(selectSetProgress);
+  const selectedModel = useGenerationStore(selectSelectedModel);
+  const steps = useGenerationStore(selectSteps);
+  const cfgScale = useGenerationStore(selectCfgScale);
+  const aspectRatio = useGenerationStore(selectAspectRatio);
+  const seed = useGenerationStore(selectSeed);
+  const width = useGenerationStore(selectWidth);
+  const height = useGenerationStore(selectHeight);
+  const quality = useGenerationStore(selectQuality);
 
   const handleGenerate = () => {
     setStatus('generating');
     setProgress(0);
     
-    // Send IPC message to main process
+    // Send IPC message to main process with selected model
     window.electron.send('toMain', { 
       type: 'GENERATE_ICON', 
-      payload: { prompt } 
+      payload: { 
+        prompt,
+        modelId: selectedModel,
+        steps,
+        cfgScale,
+        aspectRatio,
+        seed,
+        width,
+        height,
+        quality,
+      } 
+    });
+  };
+
+  const handleMagicEnhance = () => {
+    if (!prompt) return;
+    
+    // We use the same status/progress for feedback
+    setStatus('generating'); 
+    // Ideally we'd have a separate 'enhancing' status, but 'generating' blocks inputs which is what we want
+    
+    window.electron.send('toMain', {
+      type: 'EXPAND_PROMPT',
+      payload: { prompt }
     });
   };
 
@@ -52,7 +91,9 @@ export function PromptBar() {
             <Button 
                 variant="secondary" 
                 size="icon" 
-                title="Magic Enhance"
+                title="Magic Enhance with Ollama"
+                onClick={handleMagicEnhance}
+                disabled={status === 'generating' || !prompt}
                 className="h-10 w-10 text-ios-primary hover:text-ios-primary hover:bg-ios-primary/10"
             >
                 <Sparkles className="w-5 h-5" />

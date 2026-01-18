@@ -1,6 +1,7 @@
 import { useGenerationStore } from "@/store/generationStore";
-import { Maximize2, ZoomIn, ZoomOut, Download, CheckCircle2, ArrowUpCircle } from "lucide-react";
+import { Maximize2, ZoomIn, ZoomOut, Download, CheckCircle2, ArrowUpCircle, Minimize2, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { cn } from "@/lib/utils";
 import * as React from 'react';
 
 // Stable selectors outside component to prevent re-creation
@@ -17,6 +18,12 @@ export const CanvasPreview = React.memo(function CanvasPreview() {
   const setStatus = useGenerationStore(selectSetStatus);
   const setProgress = useGenerationStore(selectSetProgress);
   const [isExporting, setIsExporting] = React.useState(false);
+  const [zoom, setZoom] = React.useState(1);
+  const [isFullscreen, setIsFullscreen] = React.useState(false);
+  const [panPosition, setPanPosition] = React.useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = React.useState(false);
+  const [dragStart, setDragStart] = React.useState({ x: 0, y: 0 });
+  const containerRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     const handleExportComplete = () => {
@@ -55,33 +62,179 @@ export const CanvasPreview = React.memo(function CanvasPreview() {
     });
   };
 
+  // Zoom functions
+  const handleZoomIn = () => {
+    setZoom(prev => Math.min(prev * 1.2, 5));
+  };
+
+  const handleZoomOut = () => {
+    setZoom(prev => {
+      const newZoom = Math.max(prev / 1.2, 0.5);
+      if (newZoom === 1) {
+        setPanPosition({ x: 0, y: 0 });
+      }
+      return newZoom;
+    });
+  };
+
+  const handleResetZoom = () => {
+    setZoom(1);
+    setPanPosition({ x: 0, y: 0 });
+  };
+
+  // Fullscreen functions
+  const handleToggleFullscreen = () => {
+    if (!containerRef.current) return;
+    
+    if (!isFullscreen) {
+      if (containerRef.current.requestFullscreen) {
+        containerRef.current.requestFullscreen();
+      }
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    }
+  };
+
+  React.useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+      if (!document.fullscreenElement) {
+        // Reset zoom when exiting fullscreen
+        handleResetZoom();
+      }
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+    };
+  }, []);
+
+  // ESC key to exit fullscreen
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isFullscreen) {
+        handleToggleFullscreen();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isFullscreen]);
+
+  // Pan functionality
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if (zoom > 1) {
+      setIsDragging(true);
+      setDragStart({ x: e.clientX - panPosition.x, y: e.clientY - panPosition.y });
+    }
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (isDragging && zoom > 1) {
+      setPanPosition({
+        x: e.clientX - dragStart.x,
+        y: e.clientY - dragStart.y,
+      });
+    }
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
   // IPC listeners are now handled in the parent component via useIpcListeners hook
   // to prevent re-render loops and duplicate listeners.
 
   return (
-    <div className="flex-1 relative flex items-center justify-center bg-ios-background/50 overflow-hidden p-8">
+    <div 
+      ref={containerRef}
+      className="flex-1 relative flex items-center justify-center bg-ios-background/50 overflow-hidden p-8"
+    >
       {/* Canvas Controls */}
       <div className="absolute top-4 right-4 flex gap-2 z-10">
-        <Button variant="secondary" size="icon" className="h-8 w-8 rounded-full bg-ios-surface/50 backdrop-blur-md shadow-sm">
-            <ZoomIn className="w-4 h-4" />
+        <Button 
+          variant="secondary" 
+          size="icon" 
+          className="h-9 w-9 rounded-full bg-ios-surface/80 backdrop-blur-md shadow-lg hover:bg-ios-surface transition-all hover:scale-110 active:scale-95"
+          onClick={handleZoomIn}
+          disabled={zoom >= 5}
+          title="Zoom In"
+        >
+          <ZoomIn className="w-4 h-4" />
         </Button>
-        <Button variant="secondary" size="icon" className="h-8 w-8 rounded-full bg-ios-surface/50 backdrop-blur-md shadow-sm">
-            <ZoomOut className="w-4 h-4" />
+        <Button 
+          variant="secondary" 
+          size="icon" 
+          className="h-9 w-9 rounded-full bg-ios-surface/80 backdrop-blur-md shadow-lg hover:bg-ios-surface transition-all hover:scale-110 active:scale-95"
+          onClick={handleZoomOut}
+          disabled={zoom <= 0.5}
+          title="Zoom Out"
+        >
+          <ZoomOut className="w-4 h-4" />
         </Button>
-        <Button variant="secondary" size="icon" className="h-8 w-8 rounded-full bg-ios-surface/50 backdrop-blur-md shadow-sm">
-            <Maximize2 className="w-4 h-4" />
+        {zoom !== 1 && (
+          <Button 
+            variant="secondary" 
+            size="icon" 
+            className="h-9 w-9 rounded-full bg-ios-surface/80 backdrop-blur-md shadow-lg hover:bg-ios-surface transition-all hover:scale-110 active:scale-95"
+            onClick={handleResetZoom}
+            title="Reset Zoom"
+          >
+            <RotateCcw className="w-4 h-4" />
+          </Button>
+        )}
+        <Button 
+          variant="secondary" 
+          size="icon" 
+          className="h-9 w-9 rounded-full bg-ios-surface/80 backdrop-blur-md shadow-lg hover:bg-ios-surface transition-all hover:scale-110 active:scale-95"
+          onClick={handleToggleFullscreen}
+          title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
+        >
+          {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
         </Button>
       </div>
 
+      {/* Zoom Indicator */}
+      {zoom !== 1 && (
+        <div className="absolute top-4 left-4 z-10 px-3 py-1.5 rounded-full bg-ios-surface/80 backdrop-blur-md shadow-lg text-xs font-medium">
+          {Math.round(zoom * 100)}%
+        </div>
+      )}
+
       {/* Main Preview Area */}
-      <div className="relative group w-[512px] h-[512px] bg-white dark:bg-[#1a1a1a] rounded-[32px] shadow-2xl border border-ios-separator/10 flex items-center justify-center overflow-hidden transition-all duration-500">
-        {currentImage ? (
+      <div 
+        className={cn(
+          "relative group bg-white dark:bg-[#1a1a1a] rounded-[32px] shadow-2xl border border-ios-separator/10 flex items-center justify-center overflow-hidden transition-all duration-500",
+          isFullscreen ? "w-full h-full rounded-none" : "w-[512px] h-[512px]"
+        )}
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={handleMouseUp}
+        style={{
+          cursor: zoom > 1 ? (isDragging ? 'grabbing' : 'grab') : 'default',
+        }}
+      >
+        <div 
+          className="w-full h-full flex items-center justify-center overflow-hidden"
+          style={{
+            transform: `scale(${zoom}) translate(${panPosition.x / zoom}px, ${panPosition.y / zoom}px)`,
+            transition: isDragging ? 'none' : 'transform 0.1s ease-out',
+          }}
+        >
+          {currentImage ? (
             <img 
-                src={currentImage} 
-                alt="Generated Icon" 
-                className="w-full h-full object-cover"
+              src={currentImage} 
+              alt="Generated Icon" 
+              className="w-full h-full object-contain"
+              draggable={false}
             />
-        ) : (
+          ) : (
             <div className="text-center space-y-4 p-8">
                 <div className="w-24 h-24 rounded-3xl bg-ios-surface2 mx-auto flex items-center justify-center border-2 border-dashed border-ios-separator/30">
                     <div className="w-12 h-12 rounded-xl bg-ios-separator/20" />
@@ -93,7 +246,8 @@ export const CanvasPreview = React.memo(function CanvasPreview() {
                     </p>
                 </div>
             </div>
-        )}
+          )}
+        </div>
 
         {/* Loading Overlay */}
         {status === 'generating' && (

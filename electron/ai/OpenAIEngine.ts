@@ -11,21 +11,18 @@ export class OpenAIEngine {
   }
 
   public initialize() {
-    // @ts-ignore
-    const apiKey = store.get('openaiKey') as string;
+    const apiKey = (store as any).get('openaiKey') as string;
     if (apiKey) {
       this.openai = new OpenAI({ apiKey, dangerouslyAllowBrowser: true });
     }
   }
 
   public getApiKey(): string {
-    // @ts-ignore
-    return (store.get('openaiKey') as string) || '';
+    return ((store as any).get('openaiKey') as string) || '';
   }
 
   public setApiKey(key: string) {
-    // @ts-ignore
-    store.set('openaiKey', key);
+    (store as any).set('openaiKey', key);
     this.initialize();
   }
 

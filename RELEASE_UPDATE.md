@@ -1,7 +1,22 @@
-# ICONGEN v1.0.0-complete - Release Update Summary
+# ICONGEN Release Updates
 
-**Status:** ✅ CODE FIXED & READY
-**Date:** January 12, 2026
+> **Latest Version: v1.2.0** - See [RELEASE_v1.2.0.md](./RELEASE_v1.2.0.md) for details
+
+---
+
+## v1.2.0 - The Intelligence Upgrade
+
+**Status:** ✅ RELEASED  
+**Date:** January 15, 2026
+
+**Major Feature:** Multi-Model Orchestration Pipeline. ICONGEN now uses a 5-stage AI pipeline (Draft -> Refine -> Critique -> Edit -> Upscale) to generate professional-grade icons.
+
+---
+
+## v1.0.0-complete - Release Update Summary
+
+**Status:** ✅ CODE FIXED & READY  
+**Date:** January 12, 2026  
 **Time:** 21:00 UTC
 
 ---
