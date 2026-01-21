@@ -18,18 +18,24 @@ export default function Dashboard() {
   ];
 
   const handleImportReference = () => {
-    window.electron.send('toMain', {
-      type: 'IMPORT_REFERENCE_IMAGE',
-      payload: {},
-    });
+    if (window.electron) {
+      window.electron.send('toMain', {
+        type: 'IMPORT_REFERENCE_IMAGE',
+        payload: {},
+      });
+    } else {
+      console.warn('Electron API not available');
+    }
   };
 
   React.useEffect(() => {
+    if (!window.electron) return;
+
     const cleanup = window.electron.on('fromMain', (data: any) => {
       if (data.type === 'REFERENCE_IMAGE_IMPORTED') {
         const { image, path: imagePath } = data.payload;
         const fileName = imagePath.split(/[/\\]/).pop() || 'Reference Image';
-        
+
         // Add to project store as a reference image
         const addProject = useProjectStore.getState().addProject;
         addProject({
@@ -38,7 +44,7 @@ export default function Dashboard() {
           previewUrl: image,
           prompt: '',
         });
-        
+
         // Navigate to library to show the imported image
         navigate('/library');
       }
@@ -57,8 +63,8 @@ export default function Dashboard() {
       {/* Quick Actions */}
       <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {quickActions.map((action, i) => (
-          <button 
-            key={i} 
+          <button
+            key={i}
             onClick={() => {
               if (action.action === 'import') {
                 handleImportReference();
@@ -84,38 +90,38 @@ export default function Dashboard() {
             View All <ArrowRight className="w-4 h-4 ml-1" />
           </Button>
         </div>
-        
+
         {recentProjects.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {recentProjects.map((project) => (
-                    <Card 
-                        key={project.id} 
-                        className="overflow-hidden hover:border-ios-primary/50 transition-colors cursor-pointer group"
-                        onClick={() => navigate('/library')}
-                    >
-                        <div className="aspect-video bg-ios-surface2 relative">
-                            <img 
-                                src={project.previewUrl} 
-                                alt={project.name} 
-                                className="w-full h-full object-cover"
-                            />
-                        </div>
-                        <div className="p-4">
-                            <h3 className="font-semibold group-hover:text-ios-primary transition-colors truncate">{project.name}</h3>
-                            <p className="text-xs text-ios-text-secondary mt-1">
-                                {project.type === 'icon' ? 'App Icon' : 'Image'} • {new Date(project.createdAt).toLocaleDateString()}
-                            </p>
-                        </div>
-                    </Card>
-                ))}
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {recentProjects.map((project) => (
+              <Card
+                key={project.id}
+                className="overflow-hidden hover:border-ios-primary/50 transition-colors cursor-pointer group"
+                onClick={() => navigate('/library')}
+              >
+                <div className="aspect-video bg-ios-surface2 relative">
+                  <img
+                    src={project.previewUrl}
+                    alt={project.name}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="p-4">
+                  <h3 className="font-semibold group-hover:text-ios-primary transition-colors truncate">{project.name}</h3>
+                  <p className="text-xs text-ios-text-secondary mt-1">
+                    {project.type === 'icon' ? 'App Icon' : 'Image'} • {new Date(project.createdAt).toLocaleDateString()}
+                  </p>
+                </div>
+              </Card>
+            ))}
+          </div>
         ) : (
-            <div className="text-center py-12 bg-ios-surface/30 rounded-2xl border border-dashed border-ios-separator">
-                <p className="text-ios-text-secondary">No recent projects. Start creating!</p>
-                <Button variant="outline" className="mt-4" onClick={() => navigate('/generate')}>
-                    Create New
-                </Button>
-            </div>
+          <div className="text-center py-12 bg-ios-surface/30 rounded-2xl border border-dashed border-ios-separator">
+            <p className="text-ios-text-secondary">No recent projects. Start creating!</p>
+            <Button variant="outline" className="mt-4" onClick={() => navigate('/generate')}>
+              Create New
+            </Button>
+          </div>
         )}
       </section>
     </div>
