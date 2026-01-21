@@ -1,7 +1,9 @@
 import { useGenerationStore } from "@/store/generationStore";
-import { Maximize2, ZoomIn, ZoomOut, Download, CheckCircle2, ArrowUpCircle, Minimize2, RotateCcw } from "lucide-react";
+import { Maximize2, ZoomIn, ZoomOut, Download, CheckCircle2, ArrowUpCircle, Minimize2, RotateCcw, Copy } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
+import { useToast } from "@/components/ui/Toast";
+import { SkeletonImage } from "@/components/ui/Skeleton";
 import * as React from 'react';
 
 // Stable selectors outside component to prevent re-creation
@@ -17,6 +19,7 @@ export const CanvasPreview = React.memo(function CanvasPreview() {
   const progress = useGenerationStore(selectProgress);
   const setStatus = useGenerationStore(selectSetStatus);
   const setProgress = useGenerationStore(selectSetProgress);
+  const { addToast } = useToast();
   const [isExporting, setIsExporting] = React.useState(false);
   const [zoom, setZoom] = React.useState(1);
   const [isFullscreen, setIsFullscreen] = React.useState(false);
@@ -28,27 +31,30 @@ export const CanvasPreview = React.memo(function CanvasPreview() {
   React.useEffect(() => {
     const handleExportComplete = () => {
       setIsExporting(false);
+      addToast('Assets exported successfully!', 'success');
     };
 
-    const handleExportError = () => {
+    const handleExportError = (e: CustomEvent) => {
       setIsExporting(false);
+      addToast(`Export failed: ${e.detail?.message || 'Unknown error'}`, 'error');
     };
 
     window.addEventListener('exportComplete', handleExportComplete);
-    window.addEventListener('exportError', handleExportError);
+    window.addEventListener('exportError', handleExportError as EventListener);
 
     return () => {
       window.removeEventListener('exportComplete', handleExportComplete);
-      window.removeEventListener('exportError', handleExportError);
+      window.removeEventListener('exportError', handleExportError as EventListener);
     };
-  }, []);
+  }, [addToast]);
 
   const handleExport = () => {
     if (!currentImage) return;
     setIsExporting(true);
-    window.electron.send('toMain', { 
-        type: 'EXPORT_ASSETS', 
-        payload: { image: currentImage } 
+    addToast('Exporting assets...', 'info');
+    window.electron.send('toMain', {
+      type: 'EXPORT_ASSETS',
+      payload: { image: currentImage }
     });
   };
 
@@ -56,10 +62,30 @@ export const CanvasPreview = React.memo(function CanvasPreview() {
     if (!currentImage) return;
     setStatus('generating');
     setProgress(0);
+    addToast('Upscaling image...', 'info');
     window.electron.send('toMain', {
       type: 'UPSCALE_IMAGE',
       payload: { image: currentImage }
     });
+  };
+
+  const handleCopyToClipboard = async () => {
+    if (!currentImage) return;
+    try {
+      // Convert base64 to blob
+      const response = await fetch(currentImage);
+      const blob = await response.blob();
+
+      // Write to clipboard
+      await navigator.clipboard.write([
+        new ClipboardItem({ [blob.type]: blob })
+      ]);
+
+      addToast('Copied to clipboard!', 'success');
+    } catch (err) {
+      console.error('Failed to copy:', err);
+      addToast('Failed to copy to clipboard', 'error');
+    }
   };
 
   // Zoom functions
@@ -85,7 +111,7 @@ export const CanvasPreview = React.memo(function CanvasPreview() {
   // Fullscreen functions
   const handleToggleFullscreen = () => {
     if (!containerRef.current) return;
-    
+
     if (!isFullscreen) {
       if (containerRef.current.requestFullscreen) {
         containerRef.current.requestFullscreen();
@@ -151,15 +177,15 @@ export const CanvasPreview = React.memo(function CanvasPreview() {
   // to prevent re-render loops and duplicate listeners.
 
   return (
-    <div 
+    <div
       ref={containerRef}
       className="flex-1 relative flex items-center justify-center bg-ios-background/50 overflow-hidden p-8"
     >
       {/* Canvas Controls */}
       <div className="absolute top-4 right-4 flex gap-2 z-10">
-        <Button 
-          variant="secondary" 
-          size="icon" 
+        <Button
+          variant="secondary"
+          size="icon"
           className="h-9 w-9 rounded-full bg-ios-surface/80 backdrop-blur-md shadow-lg hover:bg-ios-surface transition-all hover:scale-110 active:scale-95"
           onClick={handleZoomIn}
           disabled={zoom >= 5}
@@ -167,9 +193,9 @@ export const CanvasPreview = React.memo(function CanvasPreview() {
         >
           <ZoomIn className="w-4 h-4" />
         </Button>
-        <Button 
-          variant="secondary" 
-          size="icon" 
+        <Button
+          variant="secondary"
+          size="icon"
           className="h-9 w-9 rounded-full bg-ios-surface/80 backdrop-blur-md shadow-lg hover:bg-ios-surface transition-all hover:scale-110 active:scale-95"
           onClick={handleZoomOut}
           disabled={zoom <= 0.5}
@@ -178,9 +204,9 @@ export const CanvasPreview = React.memo(function CanvasPreview() {
           <ZoomOut className="w-4 h-4" />
         </Button>
         {zoom !== 1 && (
-          <Button 
-            variant="secondary" 
-            size="icon" 
+          <Button
+            variant="secondary"
+            size="icon"
             className="h-9 w-9 rounded-full bg-ios-surface/80 backdrop-blur-md shadow-lg hover:bg-ios-surface transition-all hover:scale-110 active:scale-95"
             onClick={handleResetZoom}
             title="Reset Zoom"
@@ -188,9 +214,9 @@ export const CanvasPreview = React.memo(function CanvasPreview() {
             <RotateCcw className="w-4 h-4" />
           </Button>
         )}
-        <Button 
-          variant="secondary" 
-          size="icon" 
+        <Button
+          variant="secondary"
+          size="icon"
           className="h-9 w-9 rounded-full bg-ios-surface/80 backdrop-blur-md shadow-lg hover:bg-ios-surface transition-all hover:scale-110 active:scale-95"
           onClick={handleToggleFullscreen}
           title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
@@ -207,7 +233,7 @@ export const CanvasPreview = React.memo(function CanvasPreview() {
       )}
 
       {/* Main Preview Area */}
-      <div 
+      <div
         className={cn(
           "relative group bg-white dark:bg-[#1a1a1a] rounded-[32px] shadow-2xl border border-ios-separator/10 flex items-center justify-center overflow-hidden transition-all duration-500",
           isFullscreen ? "w-full h-full rounded-none" : "w-[512px] h-[512px]"
@@ -220,7 +246,7 @@ export const CanvasPreview = React.memo(function CanvasPreview() {
           cursor: zoom > 1 ? (isDragging ? 'grabbing' : 'grab') : 'default',
         }}
       >
-        <div 
+        <div
           className="w-full h-full flex items-center justify-center overflow-hidden"
           style={{
             transform: `scale(${zoom}) translate(${panPosition.x / zoom}px, ${panPosition.y / zoom}px)`,
@@ -228,65 +254,74 @@ export const CanvasPreview = React.memo(function CanvasPreview() {
           }}
         >
           {currentImage ? (
-            <img 
-              src={currentImage} 
-              alt="Generated Icon" 
+            <img
+              src={currentImage}
+              alt="Generated Icon"
               className="w-full h-full object-contain"
               draggable={false}
             />
           ) : (
             <div className="text-center space-y-4 p-8">
-                <div className="w-24 h-24 rounded-3xl bg-ios-surface2 mx-auto flex items-center justify-center border-2 border-dashed border-ios-separator/30">
-                    <div className="w-12 h-12 rounded-xl bg-ios-separator/20" />
-                </div>
-                <div>
-                    <h3 className="text-lg font-semibold text-ios-text-primary">Ready to Create</h3>
-                    <p className="text-sm text-ios-text-secondary max-w-[200px] mx-auto">
-                        Enter a prompt above and hit generate to see the magic happen.
-                    </p>
-                </div>
+              <div className="w-24 h-24 rounded-3xl bg-ios-surface2 mx-auto flex items-center justify-center border-2 border-dashed border-ios-separator/30">
+                <div className="w-12 h-12 rounded-xl bg-ios-separator/20" />
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold text-ios-text-primary">Ready to Create</h3>
+                <p className="text-sm text-ios-text-secondary max-w-[200px] mx-auto">
+                  Enter a prompt above and hit generate to see the magic happen.
+                </p>
+              </div>
             </div>
           )}
         </div>
 
         {/* Loading Overlay */}
         {status === 'generating' && (
-            <div className="absolute inset-0 bg-black/40 backdrop-blur-sm flex flex-col items-center justify-center z-20">
-                <div className="w-16 h-16 border-4 border-white/20 border-t-white rounded-full animate-spin mb-4" />
-                <span className="text-white font-medium tracking-wide">{progress}%</span>
-            </div>
+          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm flex flex-col items-center justify-center z-20">
+            <div className="w-16 h-16 border-4 border-white/20 border-t-white rounded-full animate-spin mb-4" />
+            <span className="text-white font-medium tracking-wide">{progress}%</span>
+          </div>
         )}
 
         {/* Hover Actions */}
         {currentImage && status !== 'generating' && (
-            <div className="absolute bottom-0 inset-x-0 p-6 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex justify-center gap-3 pb-8">
-                <Button 
-                    variant="secondary"
-                    className="bg-white/10 backdrop-blur-md text-white hover:bg-white/20 shadow-lg gap-2 rounded-full px-6"
-                    onClick={handleUpscale}
-                >
-                    <ArrowUpCircle className="w-4 h-4" />
-                    Upscale 4x
-                </Button>
+          <div className="absolute bottom-0 inset-x-0 p-6 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex justify-center gap-3 pb-8">
+            <Button
+              variant="secondary"
+              className="bg-white/10 backdrop-blur-md text-white hover:bg-white/20 shadow-lg gap-2 rounded-full px-6"
+              onClick={handleCopyToClipboard}
+            >
+              <Copy className="w-4 h-4" />
+              Copy
+            </Button>
 
-                <Button 
-                    className="bg-white text-black hover:bg-white/90 shadow-lg gap-2 rounded-full px-6"
-                    onClick={handleExport}
-                    disabled={isExporting}
-                >
-                    {isExporting ? <div className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" /> : <Download className="w-4 h-4" />}
-                    {isExporting ? 'Exporting...' : 'Save Asset Bundle'}
-                </Button>
-            </div>
+            <Button
+              variant="secondary"
+              className="bg-white/10 backdrop-blur-md text-white hover:bg-white/20 shadow-lg gap-2 rounded-full px-6"
+              onClick={handleUpscale}
+            >
+              <ArrowUpCircle className="w-4 h-4" />
+              Upscale 4x
+            </Button>
+
+            <Button
+              className="bg-white text-black hover:bg-white/90 shadow-lg gap-2 rounded-full px-6"
+              onClick={handleExport}
+              disabled={isExporting}
+            >
+              {isExporting ? <div className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" /> : <Download className="w-4 h-4" />}
+              {isExporting ? 'Exporting...' : 'Save Asset Bundle'}
+            </Button>
+          </div>
         )}
       </div>
-      
+
       {/* Grid Pattern Background */}
-      <div className="absolute inset-0 -z-10 opacity-[0.03] dark:opacity-[0.05]" 
-           style={{ 
-             backgroundImage: 'radial-gradient(#888 1px, transparent 1px)', 
-             backgroundSize: '24px 24px' 
-           }} 
+      <div className="absolute inset-0 -z-10 opacity-[0.03] dark:opacity-[0.05]"
+        style={{
+          backgroundImage: 'radial-gradient(#888 1px, transparent 1px)',
+          backgroundSize: '24px 24px'
+        }}
       />
     </div>
   );

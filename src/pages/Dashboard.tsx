@@ -3,6 +3,8 @@ import { Card } from "@/components/ui/Card";
 import { Plus, Image, Layers, Upload, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useProjectStore } from "@/store/projectStore";
+import { ModelStatusCard } from "@/components/dashboard/ModelStatusCard";
+import { EmptyState } from "@/components/ui/EmptyState";
 import * as React from 'react';
 
 export default function Dashboard() {
@@ -60,6 +62,9 @@ export default function Dashboard() {
         <p className="text-ios-text-secondary mt-1">Ready to forge some new assets?</p>
       </header>
 
+      {/* Model Status Card */}
+      <ModelStatusCard />
+
       {/* Quick Actions */}
       <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {quickActions.map((action, i) => (
@@ -86,9 +91,11 @@ export default function Dashboard() {
       <section>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-semibold">Recent Projects</h2>
-          <Button variant="ghost" size="sm" className="text-ios-primary" onClick={() => navigate('/library')}>
-            View All <ArrowRight className="w-4 h-4 ml-1" />
-          </Button>
+          {recentProjects.length > 0 && (
+            <Button variant="ghost" size="sm" className="text-ios-primary" onClick={() => navigate('/library')}>
+              View All <ArrowRight className="w-4 h-4 ml-1" />
+            </Button>
+          )}
         </div>
 
         {recentProjects.length > 0 ? (
@@ -116,12 +123,7 @@ export default function Dashboard() {
             ))}
           </div>
         ) : (
-          <div className="text-center py-12 bg-ios-surface/30 rounded-2xl border border-dashed border-ios-separator">
-            <p className="text-ios-text-secondary">No recent projects. Start creating!</p>
-            <Button variant="outline" className="mt-4" onClick={() => navigate('/generate')}>
-              Create New
-            </Button>
-          </div>
+          <EmptyState type="dashboard" />
         )}
       </section>
     </div>

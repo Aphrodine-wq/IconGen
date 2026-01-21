@@ -26,6 +26,10 @@ export class OpenAIEngine {
     this.initialize();
   }
 
+  public isConfigured(): boolean {
+    return this.getApiKey().length > 0;
+  }
+
   public async generateIcon(prompt: string): Promise<string> {
     if (!this.openai) {
       throw new Error("OpenAI API Key not configured. Please go to Settings.");
@@ -47,7 +51,7 @@ export class OpenAIEngine {
       // @ts-ignore
       const b64 = response.data[0].b64_json;
       if (!b64) throw new Error("No image data received");
-      
+
       return `data:image/png;base64,${b64}`;
     } catch (error: any) {
       console.error("OpenAI Generation Error:", error);

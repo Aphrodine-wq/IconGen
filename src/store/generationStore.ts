@@ -20,7 +20,7 @@ interface GenerationState {
   currentImage: string | null;
   progress: number;
   selectedModel: string;
-  
+
   setPrompt: (prompt: string) => void;
   setNegativePrompt: (prompt: string) => void;
   setSteps: (steps: number) => void;
@@ -34,6 +34,10 @@ interface GenerationState {
   setCurrentImage: (image: string | null) => void;
   setProgress: (progress: number) => void;
   setSelectedModel: (modelId: string) => void;
+  selectedStyleId: string;
+  setSelectedStyleId: (styleId: string) => void;
+  referenceImage: string | null;
+  setReferenceImage: (img: string | null) => void;
 }
 
 export const useGenerationStore = create<GenerationState>()(
@@ -65,6 +69,12 @@ export const useGenerationStore = create<GenerationState>()(
     setStatus: (status) => set({ status }),
     setCurrentImage: (currentImage) => set({ currentImage }),
     setProgress: (progress) => set({ progress }),
+
+    referenceImage: null,
+    setReferenceImage: (referenceImage) => set({ referenceImage }),
+
     setSelectedModel: (selectedModel) => set({ selectedModel }),
+    selectedStyleId: 'none',
+    setSelectedStyleId: (selectedStyleId) => set({ selectedStyleId }),
   }))
 );

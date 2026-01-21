@@ -4,6 +4,9 @@ import { useGenerationStore } from "@/store/generationStore";
 import { cn } from "@/lib/utils";
 import * as React from 'react';
 
+import { STYLE_PRESETS } from "@/data/styles";
+import { PromptMagicWand } from "@/components/generation/PromptMagicWand";
+
 // Stable selectors outside component to prevent re-creation
 const selectPrompt = (state: any) => state.prompt;
 const selectSetPrompt = (state: any) => state.setPrompt;
@@ -18,6 +21,7 @@ const selectSeed = (state: any) => state.seed;
 const selectWidth = (state: any) => state.width;
 const selectHeight = (state: any) => state.height;
 const selectQuality = (state: any) => state.quality;
+const selectSelectedStyleId = (state: any) => state.selectedStyleId;
 
 export function PromptBar() {
   const prompt = useGenerationStore(selectPrompt);
@@ -33,16 +37,22 @@ export function PromptBar() {
   const width = useGenerationStore(selectWidth);
   const height = useGenerationStore(selectHeight);
   const quality = useGenerationStore(selectQuality);
+  const selectedStyleId = useGenerationStore(selectSelectedStyleId);
 
   const handleGenerate = () => {
     setStatus('generating');
     setProgress(0);
-    
+
+    // Find style modifier
+    const stylePreset = STYLE_PRESETS.find(s => s.id === selectedStyleId);
+    const styleModifier = stylePreset ? stylePreset.msg : '';
+    const finalPrompt = prompt + styleModifier;
+
     // Send IPC message to main process with selected model
-    window.electron.send('toMain', { 
-      type: 'GENERATE_ICON', 
-      payload: { 
-        prompt,
+    window.electron.send('toMain', {
+      type: 'GENERATE_ICON',
+      payload: {
+        prompt: finalPrompt,
         modelId: selectedModel,
         steps,
         cfgScale,
@@ -51,17 +61,17 @@ export function PromptBar() {
         width,
         height,
         quality,
-      } 
+      }
     });
   };
 
   const handleMagicEnhance = () => {
     if (!prompt) return;
-    
+
     // We use the same status/progress for feedback
-    setStatus('generating'); 
+    setStatus('generating');
     // Ideally we'd have a separate 'enhancing' status, but 'generating' blocks inputs which is what we want
-    
+
     window.electron.send('toMain', {
       type: 'EXPAND_PROMPT',
       payload: { prompt }
@@ -82,40 +92,47 @@ export function PromptBar() {
             className="w-full h-24 bg-ios-surface dark:bg-ios-surface-dark border border-ios-separator/30 rounded-xl p-4 text-sm resize-none focus:ring-2 focus:ring-ios-primary/50 focus:outline-none transition-all placeholder:text-ios-text-secondary"
             disabled={status === 'generating'}
           />
-          <div className="absolute bottom-3 right-3 text-xs text-ios-text-secondary bg-ios-background/80 px-2 py-1 rounded-md">
-            {prompt.length} chars
+          <div className="absolute bottom-3 right-3 flex items-center gap-2">
+            <span className="text-xs text-ios-text-secondary bg-ios-background/80 px-2 py-1 rounded-md">
+              {prompt.length} chars
+            </span>
+            <PromptMagicWand
+              prompt={prompt}
+              onEnhancedPrompt={setPrompt}
+              disabled={status === 'generating'}
+            />
           </div>
         </div>
-        
+
         <div className="flex flex-col gap-2">
-            <Button 
-                variant="secondary" 
-                size="icon" 
-                title="Magic Enhance with Ollama"
-                onClick={handleMagicEnhance}
-                disabled={status === 'generating' || !prompt}
-                className="h-10 w-10 text-ios-primary hover:text-ios-primary hover:bg-ios-primary/10"
-            >
-                <Sparkles className="w-5 h-5" />
-            </Button>
-            <Button 
-                variant="default" 
-                className={cn("h-12 px-6 shadow-lg shadow-ios-primary/20", status === 'generating' && "opacity-80 cursor-wait")}
-                disabled={status === 'generating'}
-                onClick={handleGenerate}
-            >
-                {status === 'generating' ? (
-                    <div className="flex items-center gap-2">
-                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        <span>Generating...</span>
-                    </div>
-                ) : (
-                    <div className="flex items-center gap-2">
-                        <Wand2 className="w-4 h-4" />
-                        <span>Generate</span>
-                    </div>
-                )}
-            </Button>
+          <Button
+            variant="secondary"
+            size="icon"
+            title="Magic Enhance with Ollama"
+            onClick={handleMagicEnhance}
+            disabled={status === 'generating' || !prompt}
+            className="h-10 w-10 text-ios-primary hover:text-ios-primary hover:bg-ios-primary/10"
+          >
+            <Sparkles className="w-5 h-5" />
+          </Button>
+          <Button
+            variant="default"
+            className={cn("h-12 px-6 shadow-lg shadow-ios-primary/20", status === 'generating' && "opacity-80 cursor-wait")}
+            disabled={status === 'generating'}
+            onClick={handleGenerate}
+          >
+            {status === 'generating' ? (
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <span>Generating...</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Wand2 className="w-4 h-4" />
+                <span>Generate</span>
+              </div>
+            )}
+          </Button>
         </div>
       </div>
     </div>
