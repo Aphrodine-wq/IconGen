@@ -115,7 +115,7 @@ export function IconDNAExtractor({ onApplyDNA, className }: IconDNAExtractorProp
             <div className="flex items-center gap-2">
                 <Dna className="w-5 h-5 text-ios-primary" />
                 <h3 className="font-semibold">Icon DNA Extractor</h3>
-                <span className="text-[10px] bg-gradient-to-r from-purple-500 to-pink-500 text-white px-2 py-0.5 rounded-full font-medium">
+                <span className="text-[10px] bg-ios-accent text-white px-2 py-0.5 rounded-full font-medium">
                     NEW
                 </span>
             </div>

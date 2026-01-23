@@ -42,18 +42,12 @@ export default function Login() {
 
   return (
     <div className="h-screen w-full flex items-center justify-center bg-black relative overflow-hidden">
-        {/* Background Animation */}
-        <div className="absolute inset-0 z-0">
-            <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/20 rounded-full blur-[100px] animate-pulse" />
-            <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/20 rounded-full blur-[100px] animate-pulse delay-1000" />
-        </div>
-
-        <div className="z-10 w-full max-w-md p-8 glass rounded-2xl border border-white/10 space-y-8 backdrop-blur-2xl">
+        <div className="z-10 w-full max-w-md p-8 bg-ios-surface dark:bg-ios-surface-dark rounded-ios-xl border border-ios-separator space-y-8">
             <div className="text-center space-y-2">
-                <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl mx-auto flex items-center justify-center shadow-lg shadow-blue-500/20 mb-6">
+                <div className="w-16 h-16 bg-ios-primary rounded-ios-xl mx-auto flex items-center justify-center shadow-ios-lg mb-6">
                     <Sparkles className="w-8 h-8 text-white" />
                 </div>
-                <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-white/60">ICONGEN</h1>
+                <h1 className="text-3xl font-bold text-ios-text-primary">ICONGEN</h1>
                 <p className="text-ios-text-secondary">Next-Generation Asset Forge</p>
             </div>
 

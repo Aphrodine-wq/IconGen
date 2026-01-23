@@ -16,8 +16,8 @@ const DEVICE_CONFIGS = {
         gridCols: 4,
         iconSize: 60,
         iconRadius: 14,
-        bgGradient: 'from-purple-600 via-pink-500 to-orange-400',
-        dockBg: 'bg-white/20 backdrop-blur-xl',
+        bgColor: 'bg-slate-200 dark:bg-slate-800',
+        dockBg: 'bg-white/20',
     },
     android: {
         name: 'Android',
@@ -25,8 +25,8 @@ const DEVICE_CONFIGS = {
         gridCols: 5,
         iconSize: 48,
         iconRadius: 24,
-        bgGradient: 'from-slate-800 via-slate-700 to-slate-600',
-        dockBg: 'bg-black/30 backdrop-blur-lg',
+        bgColor: 'bg-slate-300 dark:bg-slate-900',
+        dockBg: 'bg-black/30',
     },
     ipad: {
         name: 'iPad',
@@ -34,21 +34,21 @@ const DEVICE_CONFIGS = {
         gridCols: 6,
         iconSize: 72,
         iconRadius: 18,
-        bgGradient: 'from-blue-600 via-indigo-500 to-purple-500',
-        dockBg: 'bg-white/20 backdrop-blur-xl',
+        bgColor: 'bg-slate-200 dark:bg-slate-800',
+        dockBg: 'bg-white/20',
     },
 };
 
 // Placeholder app icons
 const PLACEHOLDER_APPS = [
-    { name: 'Messages', color: 'from-green-400 to-green-600' },
-    { name: 'Phone', color: 'from-green-500 to-green-700' },
-    { name: 'Safari', color: 'from-blue-400 to-blue-600' },
-    { name: 'Mail', color: 'from-blue-500 to-cyan-400' },
-    { name: 'Photos', color: 'from-orange-400 via-pink-500 to-purple-500' },
-    { name: 'Camera', color: 'from-gray-600 to-gray-800' },
-    { name: 'Settings', color: 'from-gray-500 to-gray-700' },
-    { name: 'Music', color: 'from-pink-500 to-red-500' },
+    { name: 'Messages', color: 'bg-green-500' },
+    { name: 'Phone', color: 'bg-green-600' },
+    { name: 'Safari', color: 'bg-blue-500' },
+    { name: 'Mail', color: 'bg-blue-600' },
+    { name: 'Photos', color: 'bg-orange-500' },
+    { name: 'Camera', color: 'bg-gray-700' },
+    { name: 'Settings', color: 'bg-gray-600' },
+    { name: 'Music', color: 'bg-pink-500' },
 ];
 
 export function DevicePreview({ iconUrl, className }: DevicePreviewProps) {
@@ -90,8 +90,8 @@ export function DevicePreview({ iconUrl, className }: DevicePreviewProps) {
                     {/* Screen */}
                     <div
                         className={cn(
-                            'relative overflow-hidden rounded-[32px] bg-gradient-to-br',
-                            config.bgGradient,
+                            'relative overflow-hidden rounded-[32px]',
+                            config.bgColor,
                             device === 'ipad' ? 'aspect-[4/3]' : 'aspect-[9/19]'
                         )}
                     >
@@ -114,7 +114,7 @@ export function DevicePreview({ iconUrl, className }: DevicePreviewProps) {
                                 <div key={i} className="flex flex-col items-center gap-1">
                                     <div
                                         className={cn(
-                                            'bg-gradient-to-br shadow-lg',
+                                            'shadow-lg',
                                             app.color
                                         )}
                                         style={{
@@ -142,7 +142,7 @@ export function DevicePreview({ iconUrl, className }: DevicePreviewProps) {
                                     {iconUrl ? (
                                         <img src={iconUrl} alt="Your Icon" className="w-full h-full object-cover" />
                                     ) : (
-                                        <div className="w-full h-full bg-gradient-to-br from-ios-primary to-purple-600 flex items-center justify-center text-white text-lg font-bold">
+                                        <div className="w-full h-full bg-ios-surface2 flex items-center justify-center text-white text-lg font-bold">
                                             ?
                                         </div>
                                     )}
@@ -160,7 +160,7 @@ export function DevicePreview({ iconUrl, className }: DevicePreviewProps) {
                                 {PLACEHOLDER_APPS.slice(0, 4).map((app, i) => (
                                     <div
                                         key={i}
-                                        className={cn('bg-gradient-to-br shadow-lg', app.color)}
+                                        className={cn('shadow-lg', app.color)}
                                         style={{
                                             width: config.iconSize * 0.9,
                                             height: config.iconSize * 0.9,

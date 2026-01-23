@@ -82,7 +82,7 @@ export function PreviewTabs({ iconUrl, appName = 'Your App', className }: Previe
                                     {iconUrl ? (
                                         <img src={iconUrl} alt="Icon" className="w-full h-full object-cover" />
                                     ) : (
-                                        <div className="w-full h-full bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-800 flex items-center justify-center">
+                                        <div className="w-full h-full bg-ios-surface2 dark:bg-ios-surface2-dark flex items-center justify-center">
                                             <Layers className="w-16 h-16 text-ios-text-tertiary" />
                                         </div>
                                     )}

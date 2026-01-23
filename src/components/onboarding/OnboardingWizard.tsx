@@ -14,21 +14,18 @@ const STEPS = [
         title: 'Welcome to IconGen',
         subtitle: 'Create stunning app icons with AI in seconds',
         icon: Sparkles,
-        color: 'from-purple-500 to-pink-500',
     },
     {
         id: 'model',
         title: 'Choose Your AI Engine',
         subtitle: 'Select how you want to generate icons',
         icon: Key,
-        color: 'from-blue-500 to-cyan-500',
     },
     {
         id: 'ready',
         title: "You're All Set!",
         subtitle: 'Start creating beautiful icons',
         icon: Rocket,
-        color: 'from-green-500 to-emerald-500',
     },
 ];
 
@@ -102,11 +99,11 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: -20 }}
                         transition={{ duration: 0.2 }}
-                        className="bg-ios-surface/90 backdrop-blur-xl rounded-3xl border border-white/10 overflow-hidden shadow-2xl"
+                        className="bg-ios-surface dark:bg-ios-surface-dark rounded-ios-xl border border-ios-separator overflow-hidden shadow-ios-lg"
                     >
                         {/* Header */}
-                        <div className={cn('p-8 pb-6 bg-gradient-to-br', currentStep.color)}>
-                            <div className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center mb-4">
+                        <div className="p-8 pb-6 bg-ios-primary">
+                            <div className="w-16 h-16 rounded-ios-lg bg-white/20 flex items-center justify-center mb-4">
                                 <currentStep.icon className="w-8 h-8 text-white" />
                             </div>
                             <h2 className="text-2xl font-bold text-white">{currentStep.title}</h2>

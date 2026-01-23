@@ -285,10 +285,10 @@ export const CanvasPreview = React.memo(function CanvasPreview() {
 
         {/* Hover Actions */}
         {currentImage && status !== 'generating' && (
-          <div className="absolute bottom-0 inset-x-0 p-6 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex justify-center gap-3 pb-8">
+          <div className="absolute bottom-0 inset-x-0 p-6 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex justify-center gap-3 pb-8">
             <Button
               variant="secondary"
-              className="bg-white/10 backdrop-blur-md text-white hover:bg-white/20 shadow-lg gap-2 rounded-full px-6"
+              className="bg-white/10 text-white hover:bg-white/20 shadow-lg gap-2 rounded-full px-6"
               onClick={handleCopyToClipboard}
             >
               <Copy className="w-4 h-4" />

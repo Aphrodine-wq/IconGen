@@ -20,7 +20,7 @@ export function AppStorePreview({ iconUrl, appName = 'Your App', developer = 'Yo
                         {iconUrl ? (
                             <img src={iconUrl} alt={appName} className="w-full h-full object-cover" />
                         ) : (
-                            <div className="w-full h-full bg-gradient-to-br from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-800" />
+                            <div className="w-full h-full bg-ios-surface2 dark:bg-ios-surface2-dark" />
                         )}
                     </div>
 
@@ -71,7 +71,7 @@ export function AppStorePreview({ iconUrl, appName = 'Your App', developer = 'Yo
                         {iconUrl ? (
                             <img src={iconUrl} alt={appName} className="w-full h-full object-cover" />
                         ) : (
-                            <div className="w-full h-full bg-gradient-to-br from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-800" />
+                            <div className="w-full h-full bg-ios-surface2 dark:bg-ios-surface2-dark" />
                         )}
                     </div>
                     <div className="flex-1 min-w-0">
