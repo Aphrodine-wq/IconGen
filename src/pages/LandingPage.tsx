@@ -83,13 +83,13 @@ export default function LandingPage() {
                         className="z-10 text-center space-y-8 max-w-2xl px-8"
                     >
                         {/* Logo / Icon */}
-                        <div className="mx-auto w-24 h-24 rounded-3xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-2xl shadow-blue-500/20 mb-8">
+                        <div className="mx-auto w-24 h-24 rounded-3xl bg-ios-primary flex items-center justify-center shadow-ios-lg mb-8">
                             <AppWindow className="w-12 h-12 text-white" />
                         </div>
 
                         {/* Title & Headline */}
                         <div className="space-y-4">
-                            <h1 className="text-5xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-white/70">
+                            <h1 className="text-5xl font-bold tracking-tight text-white">
                                 ICONGEN
                             </h1>
                             <p className="text-xl text-white/50 font-light">

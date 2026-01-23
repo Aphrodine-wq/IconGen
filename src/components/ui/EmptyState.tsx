@@ -16,7 +16,6 @@ const EMPTY_STATE_CONFIG = {
         description: 'Your generated icons and projects will appear here. Start creating to fill your library!',
         action: 'Generate Icon',
         actionPath: '/generate',
-        color: 'from-purple-500 to-pink-500',
     },
     dashboard: {
         icon: Sparkles,
@@ -24,7 +23,6 @@ const EMPTY_STATE_CONFIG = {
         description: 'Generate your first icon to see your recent activity and quick stats here.',
         action: 'Start Creating',
         actionPath: '/generate',
-        color: 'from-blue-500 to-cyan-500',
     },
     models: {
         icon: Upload,
@@ -32,7 +30,6 @@ const EMPTY_STATE_CONFIG = {
         description: 'Add a local ONNX model or configure cloud API keys to unlock AI generation.',
         action: 'Configure Models',
         actionPath: '/settings',
-        color: 'from-orange-500 to-yellow-500',
     },
 };
 
@@ -43,14 +40,9 @@ export function EmptyState({ type, className }: EmptyStateProps) {
 
     return (
         <div className={cn('flex flex-col items-center justify-center text-center p-12', className)}>
-            {/* Gradient ring */}
-            <div className={cn(
-                'relative w-24 h-24 rounded-3xl bg-gradient-to-br mb-6 shadow-lg',
-                config.color
-            )}>
-                <div className="absolute inset-1 bg-ios-background rounded-[22px] flex items-center justify-center">
-                    <Icon className="w-10 h-10 text-ios-text-secondary" />
-                </div>
+            {/* Icon container */}
+            <div className="w-24 h-24 rounded-ios-xl bg-ios-surface2 mb-6 flex items-center justify-center">
+                <Icon className="w-10 h-10 text-ios-text-secondary" />
             </div>
 
             <h3 className="text-xl font-semibold mb-2">{config.title}</h3>
