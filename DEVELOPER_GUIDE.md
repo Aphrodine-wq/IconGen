@@ -5,8 +5,10 @@
 ICONGEN/
 ├── src/                           # React Frontend
 │   ├── pages/                     # Full page components
+│   │   ├── Home.tsx              # Home / entry page
+│   │   ├── LandingPage.tsx       # Marketing landing page
 │   │   ├── GenerationStudio.tsx  # Main icon generation workspace
-│   │   ├── Dashboard.tsx         # Home page with recent projects
+│   │   ├── Dashboard.tsx         # Recent projects overview
 │   │   ├── Settings.tsx          # API token configuration
 │   │   ├── ModelManager.tsx      # AI model management
 │   │   ├── ProjectLibrary.tsx    # Saved projects gallery
@@ -34,10 +36,19 @@ ICONGEN/
 │
 ├── electron/                      # Electron Backend
 │   ├── ai/
-│   │   ├── HuggingFaceEngine.ts  # FLUX.1 generation
-│   │   ├── UpscaleEngine.ts      # 4x image upscaling (ONNX)
-│   │   ├── OpenAIEngine.ts       # OpenAI integration (optional)
-│   │   └── ModelManager.ts       # AI model lifecycle
+│   │   ├── AnthropicEngine.ts    # Anthropic Claude integration
+│   │   ├── CohereEngine.ts       # Cohere integration
+│   │   ├── CustomONNXEngine.ts   # Custom ONNX model inference
+│   │   ├── HuggingFaceEngine.ts  # FLUX.1 text-to-image generation
+│   │   ├── HuggingFaceImageEngine.ts # HF image-to-image
+│   │   ├── ModelManager.ts       # AI model lifecycle
+│   │   ├── ModelProvider.ts      # Provider abstraction
+│   │   ├── ModelRegistry.ts      # Model registration/discovery
+│   │   ├── OllamaPromptEngine.ts # Local Ollama prompt generation
+│   │   ├── OpenAIEngine.ts       # OpenAI DALL-E integration
+│   │   ├── ReplicateEngine.ts    # Replicate API integration
+│   │   ├── StabilityAIEngine.ts  # Stability AI integration
+│   │   └── UpscaleEngine.ts      # 4x image upscaling (ONNX)
 │   ├── utils/
 │   │   └── ExportManager.ts      # Multi-format export
 │   ├── main.ts                    # Electron main process & IPC handlers

@@ -1,57 +1,66 @@
-# React + TypeScript + Vite
+# ICONGEN
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Local AI-powered icon and asset generation suite. Electron + React + TypeScript desktop app.
 
-Currently, two official plugins are available:
+## What it does
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Generate icons and assets using multiple AI backends (HuggingFace FLUX, OpenAI DALL-E, Stability AI, Replicate, Anthropic, Cohere, Ollama, custom ONNX models). Includes 4x upscaling via ONNX and multi-platform export (iOS, Android, web, Windows ICO).
 
-## Expanding the ESLint configuration
+## Stack
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, Zustand
+- **Desktop:** Electron 39, electron-builder
+- **AI Engines:** HuggingFace Inference, OpenAI, Stability AI, Replicate, Anthropic, Cohere, Ollama, custom ONNX
+- **Export:** Sharp, Jimp, png-to-ico
 
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+## Pages
+
+- **Home / Landing** -- Entry and marketing
+- **GenerationStudio** -- Main icon generation workspace
+- **Dashboard** -- Recent projects overview
+- **Settings** -- API token configuration
+- **ModelManager** -- AI model lifecycle management
+- **ProjectLibrary** -- Saved projects gallery
+- **ExportConfig** -- Multi-platform export configuration
+- **Login** -- Authentication
+
+## Project structure
+
+```
+icongen/
+  electron/             # Electron main process
+    ai/                 # AI engine backends (13 engines)
+    utils/              # ExportManager
+    main.ts             # Main process + IPC handlers
+    preload.ts          # Secure IPC bridge
+  src/                  # React frontend
+    pages/              # Full page components
+    components/         # Reusable UI (generation/, layout/, ui/)
+    hooks/              # useIpcListeners, useTheme
+    store/              # Zustand (generationStore, projectStore)
+  mobile/               # Expo React Native companion app
+  package.json
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Development
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+```bash
+# Web dev server
+npm run dev
 
-export default tseslint.config({
-  extends: [
-    // other configs...
-    // Enable lint rules for React
-    reactX.configs['recommended-typescript'],
-    // Enable lint rules for React DOM
-    reactDom.configs.recommended,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+# Electron dev (web + electron)
+npm run electron:dev
+
+# Production build (Windows)
+npm run electron:build
+
+# Type check
+npm run check
+
+# Tests
+npm run test
 ```
+
+## Version
+
+1.2.6
